@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<helpItems schema="maml" xmlns="http://msh">
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>Get-GitRoot</command:name>
+      <command:verb>Get</command:verb>
+      <command:noun>GitRoot</command:noun>
+      <maml:description><maml:para>Git作業ツリーを含むパスから、ルートディレクトリを取得します。</maml:para></maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>ファイルまたはフォルダのパスを受け取り、そのGit作業ツリーの絶対パスを返します。Pathを省略すると現在のディレクトリを使います。Pathはパイプライン入力にも対応します。</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Get-GitRoot</maml:name>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
+          <maml:name>Path</maml:name>
+          <maml:description><maml:para>Git作業ツリー内のファイルまたはフォルダ。省略時は現在のディレクトリです。</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>現在のディレクトリ</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
+        <maml:name>Path</maml:name>
+        <maml:description><maml:para>Git作業ツリー内のファイルまたはフォルダ。省略時は現在のディレクトリです。</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>現在のディレクトリ</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- 例 1 --------------------------</maml:title>
+        <dev:code>Get-GitRoot</dev:code>
+        <dev:remarks><maml:para>現在のディレクトリを含むGit作業ツリーのルートを返します。</maml:para></dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- 例 2 --------------------------</maml:title>
+        <dev:code>Get-GitRoot -Path .\src\Module.ps1</dev:code>
+        <dev:remarks><maml:para>指定したファイルを含むGitルートを返します。</maml:para></dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
+  </command:command>
+
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>ConvertTo-GitUrl</command:name>
+      <command:verb>ConvertTo</command:verb>
+      <command:noun>GitUrl</command:noun>
+      <maml:description><maml:para>Git作業ツリー内のパスをGitHubまたはGitLabのURLに変換します。</maml:para></maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>既定ではHEADの完全なコミットIDを含むURLを返します。ブランチが進んでもリンク先は変わりません。Branchを指定すると現在チェックアウト中のブランチ名を使います。ファイルはblob、フォルダはtreeのURLになり、リポジトリルートはリポジトリURLを返します。既定のリモートはoriginです。GitHub.comとGitLab.comに対応し、出力URLはHTTPSです。</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>ConvertTo-GitUrl</maml:name>
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
+          <maml:name>Path</maml:name>
+          <maml:description><maml:para>Git作業ツリー内のファイルまたはフォルダ。</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>なし</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Remote</maml:name>
+          <maml:description><maml:para>リポジトリURLの特定に使うGitリモート。</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>origin</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Branch</maml:name>
+          <maml:description><maml:para>HEADのコミットIDの代わりに、現在チェックアウト中のブランチ名をURLに使います。</maml:para></maml:description>
+          <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+          <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
+        <maml:name>Path</maml:name>
+        <maml:description><maml:para>Git作業ツリー内のファイルまたはフォルダ。パイプライン入力に対応します。</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>なし</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Remote</maml:name>
+        <maml:description><maml:para>リポジトリURLの特定に使うGitリモート。既定値はoriginです。</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>origin</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Branch</maml:name>
+        <maml:description><maml:para>HEADのコミットIDの代わりに、現在チェックアウト中のブランチ名をURLに使います。</maml:para></maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- 例 1 --------------------------</maml:title>
+        <dev:code>ConvertTo-GitUrl -Path .\src\Module.ps1</dev:code>
+        <dev:remarks><maml:para>現在のコミットに固定したファイルURLを作成します。</maml:para></dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- 例 2 --------------------------</maml:title>
+        <dev:code>ConvertTo-GitUrl -Path .\src\Module.ps1 -Branch</dev:code>
+        <dev:remarks><maml:para>チェックアウト中のブランチ名を含むファイルURLを作成します。</maml:para></dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
+  </command:command>
+
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>ConvertTo-GitCommitUrl</command:name>
+      <command:verb>ConvertTo</command:verb>
+      <command:noun>GitCommitUrl</command:noun>
+      <maml:description><maml:para>ローカルGitコミットIDをGitHubまたはGitLabのコミットURLに変換します。</maml:para></maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>Pathが示すリポジトリ内で、完全または短縮形式の16進コミットIDを解決し、完全なコミットIDを含むURLを返します。Pathを省略すると現在のディレクトリを使います。既定のリモートはoriginです。CommitIdはパイプライン入力に対応します。</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>ConvertTo-GitCommitUrl</maml:name>
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="Hash, SHA, Commit">
+          <maml:name>CommitId</maml:name>
+          <maml:description><maml:para>完全または短縮形式の16進GitコミットID。</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>なし</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="LiteralPath, FullName">
+          <maml:name>Path</maml:name>
+          <maml:description><maml:para>リモートURLを特定するリポジトリ内のパス。省略時は現在のディレクトリです。</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>現在のディレクトリ</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Remote</maml:name>
+          <maml:description><maml:para>リポジトリURLの特定に使うGitリモート。</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>origin</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="Hash, SHA, Commit">
+        <maml:name>CommitId</maml:name>
+        <maml:description><maml:para>完全または短縮形式の16進GitコミットID。パイプライン入力に対応します。</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>なし</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="LiteralPath, FullName">
+        <maml:name>Path</maml:name>
+        <maml:description><maml:para>リモートURLを特定するリポジトリ内のパス。省略時は現在のディレクトリです。</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>現在のディレクトリ</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Remote</maml:name>
+        <maml:description><maml:para>リポジトリURLの特定に使うGitリモート。既定値はoriginです。</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>origin</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- 例 1 --------------------------</maml:title>
+        <dev:code>ConvertTo-GitCommitUrl -CommitId 0123456789abcdef0123456789abcdef01234567</dev:code>
+        <dev:remarks><maml:para>現在のディレクトリにあるリポジトリのコミットURLを作成します。</maml:para></dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- 例 2 --------------------------</maml:title>
+        <dev:code>git rev-parse HEAD | ConvertTo-GitCommitUrl</dev:code>
+        <dev:remarks><maml:para>パイプラインから受け取ったコミットIDを解決し、完全なIDを含むURLを返します。</maml:para></dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
+  </command:command>
+</helpItems>

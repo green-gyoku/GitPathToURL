@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<helpItems schema="maml" xmlns="http://msh">
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>Get-GitRoot</command:name>
+      <command:verb>Get</command:verb>
+      <command:noun>GitRoot</command:noun>
+      <maml:description><maml:para>Gets the root directory of the Git working tree containing a path.</maml:para></maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>Accepts a file or directory path and returns the absolute path to its Git working tree root. If Path is omitted, the current directory is used. Path also accepts pipeline input.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Get-GitRoot</maml:name>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
+          <maml:name>Path</maml:name>
+          <maml:description><maml:para>A file or directory in a Git working tree. Defaults to the current directory.</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>Current directory</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
+        <maml:name>Path</maml:name>
+        <maml:description><maml:para>A file or directory in a Git working tree. Defaults to the current directory.</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>Current directory</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 1 --------------------------</maml:title>
+        <dev:code>Get-GitRoot</dev:code>
+        <dev:remarks><maml:para>Returns the root of the Git working tree containing the current directory.</maml:para></dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 2 --------------------------</maml:title>
+        <dev:code>Get-GitRoot -Path .\src\Module.ps1</dev:code>
+        <dev:remarks><maml:para>Returns the Git root containing the specified file.</maml:para></dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
+  </command:command>
+
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>ConvertTo-GitUrl</command:name>
+      <command:verb>ConvertTo</command:verb>
+      <command:noun>GitUrl</command:noun>
+      <maml:description><maml:para>Converts a path in a Git working tree to a GitHub or GitLab URL.</maml:para></maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>By default, returns a URL pinned to the full commit ID at HEAD so the link does not change when a branch advances. Use Branch to create a link using the checked-out branch. Files use blob URLs, directories use tree URLs, and the repository root returns the repository URL. The default remote is origin. GitHub.com and GitLab.com remotes are supported, and output links use HTTPS.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>ConvertTo-GitUrl</maml:name>
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
+          <maml:name>Path</maml:name>
+          <maml:description><maml:para>A file or directory in a Git working tree.</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Remote</maml:name>
+          <maml:description><maml:para>The Git remote whose URL identifies the repository.</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>origin</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Branch</maml:name>
+          <maml:description><maml:para>Uses the checked-out branch name in the URL instead of the current HEAD commit ID.</maml:para></maml:description>
+          <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+          <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
+        <maml:name>Path</maml:name>
+        <maml:description><maml:para>A file or directory in a Git working tree. Path accepts pipeline input.</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Remote</maml:name>
+        <maml:description><maml:para>The Git remote whose URL identifies the repository. Defaults to origin.</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>origin</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Branch</maml:name>
+        <maml:description><maml:para>Uses the checked-out branch name in the URL instead of the current HEAD commit ID.</maml:para></maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 1 --------------------------</maml:title>
+        <dev:code>ConvertTo-GitUrl -Path .\src\Module.ps1</dev:code>
+        <dev:remarks><maml:para>Creates a file URL pinned to the current commit.</maml:para></dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 2 --------------------------</maml:title>
+        <dev:code>ConvertTo-GitUrl -Path .\src\Module.ps1 -Branch</dev:code>
+        <dev:remarks><maml:para>Creates a file URL using the checked-out branch.</maml:para></dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
+  </command:command>
+
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>ConvertTo-GitCommitUrl</command:name>
+      <command:verb>ConvertTo</command:verb>
+      <command:noun>GitCommitUrl</command:noun>
+      <maml:description><maml:para>Converts a local Git commit ID to a GitHub or GitLab commit URL.</maml:para></maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>Resolves a full or abbreviated hexadecimal commit ID in the repository containing Path and returns a URL containing the full commit ID. Path defaults to the current directory. The default remote is origin. CommitId accepts pipeline input.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>ConvertTo-GitCommitUrl</maml:name>
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="Hash, SHA, Commit">
+          <maml:name>CommitId</maml:name>
+          <maml:description><maml:para>A full or abbreviated hexadecimal Git commit ID.</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+          <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="LiteralPath, FullName">
+          <maml:name>Path</maml:name>
+          <maml:description><maml:para>A path in the repository used to resolve the remote. Defaults to the current directory.</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>Current directory</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Remote</maml:name>
+          <maml:description><maml:para>The Git remote whose URL identifies the repository.</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>origin</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="Hash, SHA, Commit">
+        <maml:name>CommitId</maml:name>
+        <maml:description><maml:para>A full or abbreviated hexadecimal Git commit ID. CommitId accepts pipeline input.</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
+        <dev:type><maml:name>String[]</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="LiteralPath, FullName">
+        <maml:name>Path</maml:name>
+        <maml:description><maml:para>A path in the repository used to resolve the remote. Defaults to the current directory.</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>Current directory</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Remote</maml:name>
+        <maml:description><maml:para>The Git remote whose URL identifies the repository. Defaults to origin.</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>origin</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 1 --------------------------</maml:title>
+        <dev:code>ConvertTo-GitCommitUrl -CommitId 0123456789abcdef0123456789abcdef01234567</dev:code>
+        <dev:remarks><maml:para>Creates a commit URL for a commit in the repository at the current directory.</maml:para></dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 2 --------------------------</maml:title>
+        <dev:code>git rev-parse HEAD | ConvertTo-GitCommitUrl</dev:code>
+        <dev:remarks><maml:para>Resolves the pipeline commit ID and returns the full commit ID in the URL.</maml:para></dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks />
+  </command:command>
+</helpItems>
