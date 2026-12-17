@@ -276,3 +276,79 @@ Describe 'Self-hosted Git hosting configuration' {
         { & $convertUrl -Path $repository } | Should -Throw '*Could not read Git hosting configuration*'
     }
 }
+
+Describe 'Git hosting configuration commands' {
+    BeforeEach {
+        $moduleDirectory = Join-Path $TestDrive ("settings-" + [guid]::NewGuid().ToString('N'))
+        $null = New-Item -ItemType Directory -Path $moduleDirectory
+        $moduleName = "GitHostingTest" + [guid]::NewGuid().ToString('N')
+        $modulePath = Join-Path $moduleDirectory "$moduleName.psm1"
+        $sourceDirectory = Split-Path $PSScriptRoot -Parent
+        Copy-Item -LiteralPath (Join-Path $sourceDirectory 'GitPathToURL.psm1') -Destination $modulePath
+        $configPath = Join-Path $moduleDirectory 'GitPathToURL.hosts.json'
+        Copy-Item -LiteralPath (Join-Path $sourceDirectory 'GitPathToURL.hosts.json') -Destination $configPath
+        $testModule = Import-Module $modulePath -PassThru -Force
+        $addServer = $testModule.ExportedCommands['Add-GitHostingServer']
+        $removeServer = $testModule.ExportedCommands['Remove-GitHostingServer']
+    }
+
+    AfterEach {
+        if ($testModule) {
+            Remove-Module -ModuleInfo $testModule -Force
+        }
+    }
+
+    It 'adds a host with HTTPS and no port by default' {
+        & $addServer -HostName 'GitLab.Example.com' -Provider GitLab
+        $settings = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json -AsHashtable
+        $settings['hosts']['gitlab.example.com']['provider'] | Should -Be 'GitLab'
+        $settings['hosts']['gitlab.example.com']['scheme'] | Should -Be 'https'
+        $settings['hosts']['gitlab.example.com'].Contains('port') | Should -BeFalse
+        $settings['hosts'].Contains('github.com') | Should -BeTrue
+    }
+
+    It 'persists the selected scheme and web port' {
+        & $addServer -HostName 'github.example.com' -Provider GitHub -Scheme http -Port 8080
+        $settings = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json -AsHashtable
+        $settings['hosts']['github.example.com']['provider'] | Should -Be 'GitHub'
+        $settings['hosts']['github.example.com']['scheme'] | Should -Be 'http'
+        $settings['hosts']['github.example.com']['port'] | Should -Be 8080
+        $repository = Join-Path $TestDrive ("configured-" + [guid]::NewGuid().ToString('N'))
+        New-TestRepository -RepositoryPath $repository -RemoteUrl 'git@github.example.com:team/project.git'
+        $convertUrl = $testModule.ExportedCommands['ConvertTo-GitUrl']
+        & $convertUrl -Path (Join-Path $repository 'src') -Branch | Should -Be 'http://github.example.com:8080/team/project/tree/main/src'
+    }
+
+    It 'rejects a duplicate host without changing the file' {
+        $original = Get-Content -LiteralPath $configPath -Raw
+        { & $addServer -HostName 'GITHUB.COM' -Provider GitHub } | Should -Throw '*already registered*'
+        (Get-Content -LiteralPath $configPath -Raw) | Should -Be $original
+    }
+
+    It 'removes a host regardless of case' {
+        & $removeServer -HostName 'GITLAB.COM'
+        $settings = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json -AsHashtable
+        $settings['hosts'].Contains('gitlab.com') | Should -BeFalse
+        $settings['hosts'].Contains('github.com') | Should -BeTrue
+    }
+
+    It 'rejects removal of an unknown host' {
+        { & $removeServer -HostName 'unknown.example.com' } | Should -Throw '*not registered*'
+    }
+
+    It 'leaves the file unchanged with WhatIf for both commands' {
+        $original = Get-Content -LiteralPath $configPath -Raw
+        & $addServer -HostName 'new.example.com' -Provider GitLab -WhatIf
+        & $removeServer -HostName 'github.com' -WhatIf
+        (Get-Content -LiteralPath $configPath -Raw) | Should -Be $original
+    }
+
+    It 'rejects invalid host names, providers, schemes and ports' {
+        { & $addServer -HostName 'https://example.com' -Provider GitHub } | Should -Throw '*Invalid host name*'
+        { & $removeServer -HostName 'example.com:8080' } | Should -Throw '*Invalid host name*'
+        { & $addServer -HostName 'example.com' -Provider Other } | Should -Throw
+        { & $addServer -HostName 'example.com' -Provider GitHub -Scheme ftp } | Should -Throw
+        { & $addServer -HostName 'example.com' -Provider GitHub -Port 0 } | Should -Throw
+        { & $addServer -HostName 'example.com' -Provider GitHub -Port 65536 } | Should -Throw
+    }
+}
