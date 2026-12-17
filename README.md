@@ -30,7 +30,22 @@ ConvertTo-GitUrl -Path .\src\Module.ps1 -Branch
 ConvertTo-GitUrl -Path .\src\Module.ps1 -Remote upstream
 ```
 
-Paths may refer to files or directories and may be passed through the pipeline. GitHub.com and GitLab.com remotes using HTTPS or SSH are supported. Output links use HTTPS.
+Paths may refer to files or directories and may be passed through the pipeline. GitHub.com and GitLab.com remotes are supported without configuration and output HTTPS links. Self-hosted instances support HTTP, HTTPS and SSH remotes.
+
+## Self-hosted GitHub and GitLab
+
+Create a UTF-8 `config.json` next to `GitPathToURL.psm1`:
+
+```json
+{
+  "hosts": {
+    "github.example.com": { "provider": "github", "scheme": "https" },
+    "gitlab.example.local": { "provider": "gitlab", "scheme": "http" }
+  }
+}
+```
+
+Host names are matched case-insensitively. The provider determines the URL path format and the scheme determines the output protocol independently of the remote transport. Both URL conversion commands use this configuration. The file is read on demand; no module reload is required. Unknown hosts and invalid matching entries produce errors. Public github.com and gitlab.com retain their built-in HTTPS defaults. Custom web ports and URL prefixes are not supported.
 
 ## Localized command help
 
