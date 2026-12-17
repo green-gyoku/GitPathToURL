@@ -74,6 +74,43 @@ function ConvertTo-UrlPath {
     ($segments | ForEach-Object { [System.Uri]::EscapeDataString($_) }) -join '/'
 }
 
+function Get-GitHostConfiguration {
+    param([Parameter(Mandatory)] [string] $HostName)
+
+    if ($HostName -ieq 'github.com') {
+        return @{ provider = 'GitHub'; scheme = 'https' }
+    }
+    if ($HostName -ieq 'gitlab.com') {
+        return @{ provider = 'GitLab'; scheme = 'https' }
+    }
+
+    $configPath = Join-Path $PSScriptRoot 'config.json'
+    if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
+        throw "Unsupported Git hosting host '$HostName'. Configure it in '$configPath'."
+    }
+    try {
+        $config = Get-Content -LiteralPath $configPath -Raw -ErrorAction Stop | ConvertFrom-Json -AsHashtable -ErrorAction Stop
+        if ($config -isnot [System.Collections.IDictionary] -or $config['hosts'] -isnot [System.Collections.IDictionary]) {
+            throw 'Expected a hosts object.'
+        }
+    }
+    catch {
+        throw "Invalid GitPathToURL configuration '$configPath': $_"
+    }
+
+    $keys = @($config['hosts'].Keys | Where-Object { $_ -ieq $HostName })
+    if ($keys.Count -ne 1) {
+        throw "Expected exactly one configuration for Git hosting host '$HostName' in '$configPath'."
+    }
+    $entry = $config['hosts'][$keys[0]]
+    if ($entry -isnot [System.Collections.IDictionary] -or
+        $entry['provider'] -isnot [string] -or $entry['provider'] -notin @('github', 'gitlab') -or
+        $entry['scheme'] -isnot [string] -or $entry['scheme'] -notin @('http', 'https')) {
+        throw "Invalid configuration for Git hosting host '$HostName': expected provider github/gitlab and scheme http/https."
+    }
+    return @{ provider = $entry['provider']; scheme = $entry['scheme'].ToLowerInvariant() }
+}
+
 function Get-GitRemoteRepositoryInfo {
     param(
         [Parameter(Mandatory)]
@@ -105,7 +142,7 @@ function Get-GitRemoteRepositoryInfo {
         $repositoryPath = $Matches.path.Trim('/')
     }
     else {
-        throw "Git remote '$Remote' must be an HTTPS, SSH, or SCP-style URL."
+        throw "Git remote '$Remote' must be an HTTP, HTTPS, SSH, or SCP-style URL."
     }
 
     $repositoryPath = $repositoryPath -replace '\.git$', ''
@@ -113,20 +150,12 @@ function Get-GitRemoteRepositoryInfo {
         throw "Git remote '$Remote' does not contain a repository path."
     }
 
-    $provider = if ($hostName -ieq 'github.com') {
-        'GitHub'
-    }
-    elseif ($hostName -ieq 'gitlab.com') {
-        'GitLab'
-    }
-    else {
-        throw "Unsupported Git hosting host '$hostName'. Only github.com and gitlab.com are recognized."
-    }
+    $hostConfig = Get-GitHostConfiguration -HostName $hostName
 
     $escapedRepositoryPath = ConvertTo-UrlPath -Path $repositoryPath
     [pscustomobject]@{
-        Provider = $provider
-        BaseUrl  = "https://$hostName/$escapedRepositoryPath"
+        Provider = $hostConfig.provider
+        BaseUrl  = "$($hostConfig.scheme)://$hostName/$escapedRepositoryPath"
     }
 }
 
