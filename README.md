@@ -30,7 +30,24 @@ ConvertTo-GitUrl -Path .\src\Module.ps1 -Branch
 ConvertTo-GitUrl -Path .\src\Module.ps1 -Remote upstream
 ```
 
-Paths may refer to files or directories and may be passed through the pipeline. GitHub.com and GitLab.com remotes using HTTPS or SSH are supported. Output links use HTTPS.
+Paths may refer to files or directories and may be passed through the pipeline. HTTP, HTTPS, SSH and SCP-style remotes are supported.
+
+## Configure Git hosting
+
+Edit `GitPathToURL.hosts.json` next to the module (`$PSScriptRoot`) to register self-hosted instances. The shipped entries enable github.com and gitlab.com.
+
+```json
+{
+  "hosts": {
+    "github.com": { "provider": "GitHub", "scheme": "https" },
+    "gitlab.com": { "provider": "GitLab", "scheme": "https" },
+    "github.internal.example": { "provider": "GitHub", "scheme": "https" },
+    "gitlab.internal.example": { "provider": "GitLab", "scheme": "http", "port": 8080 }
+  }
+}
+```
+
+Host names are matched case-insensitively. `provider` accepts `GitHub` or `GitLab` and `scheme` accepts `http` or `https`. The optional `port` is the web server port. Configure it explicitly when the web URL uses a non-default port. SSH ports in remote URLs are not used in generated web links. Remote HTTP ports are also not automatically copied. Configuration is read when a URL is generated, so edits take effect without reimporting the module. Unknown hosts and invalid settings produce an error.
 
 ## Localized command help
 

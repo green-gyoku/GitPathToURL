@@ -198,3 +198,81 @@ Describe 'Localized command help' {
         }
     }
 }
+
+
+Describe 'Self-hosted Git hosting configuration' {
+    BeforeEach {
+        $moduleDirectory = Join-Path $TestDrive ("module-" + [guid]::NewGuid().ToString('N'))
+        $null = New-Item -ItemType Directory -Path $moduleDirectory
+        $moduleName = "GitPathToURLTest" + [guid]::NewGuid().ToString('N')
+        $modulePath = Join-Path $moduleDirectory "$moduleName.psm1"
+        Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'GitPathToURL.psm1') -Destination $modulePath
+        $configPath = Join-Path $moduleDirectory 'GitPathToURL.hosts.json'
+        @'
+{
+  "hosts": {
+    "github.internal.example": { "provider": "GitHub", "scheme": "https" },
+    "gitlab.internal.example": { "provider": "GitLab", "scheme": "http", "port": 8080 }
+  }
+}
+'@ | Set-Content -LiteralPath $configPath -Encoding utf8
+        $testModule = Import-Module $modulePath -PassThru -Force
+        $convertUrl = $testModule.ExportedCommands['ConvertTo-GitUrl']
+        $convertCommit = $testModule.ExportedCommands['ConvertTo-GitCommitUrl']
+        $repository = Join-Path $TestDrive ("self-hosted-" + [guid]::NewGuid().ToString('N'))
+    }
+
+    AfterEach {
+        if ($testModule) {
+            Remove-Module -ModuleInfo $testModule -Force
+        }
+    }
+
+    It 'uses the configured GitHub host for file and commit links' {
+        New-TestRepository -RepositoryPath $repository -RemoteUrl 'git@github.internal.example:team/project.git'
+        $commit = (Invoke-TestGit -RepositoryPath $repository -Arguments @('rev-parse', 'HEAD') | Select-Object -Last 1).Trim()
+        $file = Join-Path $repository 'src/hello world.ps1'
+        & $convertUrl -Path $file | Should -Be "https://github.internal.example/team/project/blob/$commit/src/hello%20world.ps1"
+        & $convertCommit -Path $repository -CommitId $commit | Should -Be "https://github.internal.example/team/project/commit/$commit"
+    }
+
+    It 'uses the configured GitLab scheme and web port for an SSH remote' {
+        New-TestRepository -RepositoryPath $repository -RemoteUrl 'ssh://git@gitlab.internal.example:2222/group/subgroup/project.git'
+        $commit = (Invoke-TestGit -RepositoryPath $repository -Arguments @('rev-parse', 'HEAD') | Select-Object -Last 1).Trim()
+        $file = Join-Path $repository 'src/hello world.ps1'
+        & $convertUrl -Path $file -Branch | Should -Be 'http://gitlab.internal.example:8080/group/subgroup/project/-/blob/main/src/hello%20world.ps1'
+        & $convertCommit -Path $repository -CommitId $commit | Should -Be "http://gitlab.internal.example:8080/group/subgroup/project/-/commit/$commit"
+    }
+
+    It 'matches host names without regard to case and reloads the configuration' {
+        New-TestRepository -RepositoryPath $repository -RemoteUrl 'https://GITHUB.INTERNAL.EXAMPLE/team/project.git'
+        & $convertUrl -Path $repository | Should -Be 'https://github.internal.example/team/project/'
+        '{"hosts":{"github.internal.example":{"provider":"GitLab","scheme":"http"}}}' |
+            Set-Content -LiteralPath $configPath -Encoding utf8
+        & $convertUrl -Path (Join-Path $repository 'src') -Branch | Should -Be 'http://github.internal.example/team/project/-/tree/main/src'
+    }
+
+    It 'rejects an unconfigured host' {
+        New-TestRepository -RepositoryPath $repository -RemoteUrl 'git@unknown.example:team/project.git'
+        { & $convertUrl -Path $repository } | Should -Throw '*Unsupported Git hosting host*'
+    }
+
+    It 'rejects an invalid provider or scheme' {
+        New-TestRepository -RepositoryPath $repository -RemoteUrl 'git@github.internal.example:team/project.git'
+        '{"hosts":{"github.internal.example":{"provider":"Other","scheme":"https"}}}' |
+            Set-Content -LiteralPath $configPath -Encoding utf8
+        { & $convertUrl -Path $repository } | Should -Throw '*Invalid provider*'
+        '{"hosts":{"github.internal.example":{"provider":"GitHub","scheme":"ftp"}}}' |
+            Set-Content -LiteralPath $configPath -Encoding utf8
+        { & $convertUrl -Path $repository } | Should -Throw '*Invalid scheme*'
+    }
+
+    It 'rejects an invalid web port and malformed JSON' {
+        New-TestRepository -RepositoryPath $repository -RemoteUrl 'git@github.internal.example:team/project.git'
+        '{"hosts":{"github.internal.example":{"provider":"GitHub","scheme":"https","port":70000}}}' |
+            Set-Content -LiteralPath $configPath -Encoding utf8
+        { & $convertUrl -Path $repository } | Should -Throw '*Invalid web port*'
+        '{' | Set-Content -LiteralPath $configPath -Encoding utf8
+        { & $convertUrl -Path $repository } | Should -Throw '*Could not read Git hosting configuration*'
+    }
+}

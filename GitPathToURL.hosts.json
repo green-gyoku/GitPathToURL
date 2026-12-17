@@ -1,0 +1,12 @@
+{
+  "hosts": {
+    "github.com": {
+      "provider": "GitHub",
+      "scheme": "https"
+    },
+    "gitlab.com": {
+      "provider": "GitLab",
+      "scheme": "https"
+    }
+  }
+}
