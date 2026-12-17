@@ -198,3 +198,39 @@ Describe 'Localized command help' {
         }
     }
 }
+
+Describe 'Self-hosted Git URLs' {
+    BeforeEach {
+        $repository = Join-Path $TestDrive ("custom-repo-" + [guid]::NewGuid().ToString('N'))
+        New-TestRepository -RepositoryPath $repository -RemoteUrl 'git@gitlab.example.local:group/subgroup/project.git'
+        $file = Join-Path $repository 'src/hello world.ps1'
+        $commit = (Invoke-TestGit -RepositoryPath $repository -Arguments @('rev-parse', 'HEAD') | Select-Object -Last 1).Trim()
+        Mock Test-Path -ModuleName GitPathToURL -ParameterFilter { $LiteralPath -like '*config.json' } -MockWith { $true }
+        Mock Get-Content -ModuleName GitPathToURL -ParameterFilter { $LiteralPath -like '*config.json' } -MockWith {
+            '{"hosts":{"gitlab.example.local":{"provider":"gitlab","scheme":"http"},"github.example.com":{"provider":"github","scheme":"https"}}}'
+        }
+    }
+
+    It 'uses configured HTTP GitLab file and commit URLs for SSH remotes' {
+        ConvertTo-GitUrl -Path $file -Branch | Should -Be 'http://gitlab.example.local/group/subgroup/project/-/blob/main/src/hello%20world.ps1'
+        ConvertTo-GitCommitUrl -CommitId $commit -Path $repository | Should -Be "http://gitlab.example.local/group/subgroup/project/-/commit/$commit"
+    }
+
+    It 'uses configured HTTPS GitHub URLs for HTTP remotes' {
+        $null = Invoke-TestGit -RepositoryPath $repository -Arguments @('remote', 'set-url', 'origin', 'http://github.example.com/team/project.git')
+        ConvertTo-GitUrl -Path $file -Branch | Should -Be 'https://github.example.com/team/project/blob/main/src/hello%20world.ps1'
+        ConvertTo-GitCommitUrl -CommitId $commit -Path $repository | Should -Be "https://github.example.com/team/project/commit/$commit"
+    }
+
+    It 'rejects unknown hosts' {
+        $null = Invoke-TestGit -RepositoryPath $repository -Arguments @('remote', 'set-url', 'origin', 'git@unknown.example:team/project.git')
+        { ConvertTo-GitUrl -Path $file } | Should -Throw
+    }
+
+    It 'rejects invalid schemes' {
+        Mock Get-Content -ModuleName GitPathToURL -ParameterFilter { $LiteralPath -like '*config.json' } -MockWith {
+            '{"hosts":{"gitlab.example.local":{"provider":"gitlab","scheme":"ftp"}}}'
+        }
+        { ConvertTo-GitUrl -Path $file } | Should -Throw
+    }
+}
