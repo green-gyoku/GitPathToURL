@@ -55,6 +55,7 @@
     </command:details>
     <maml:description>
       <maml:para>By default, returns a URL pinned to the full commit ID at HEAD so the link does not change when a branch advances. Use Branch to create a link using the checked-out branch. Files use blob URLs, directories use tree URLs, and the repository root returns the repository URL. The default remote is origin. GitHub.com and GitLab.com remotes are supported, and output links use HTTPS.</maml:para>
+      <maml:para>Branches are checked with Git and commits with the service API. An unconfirmed reference produces a warning and the URL is still returned. Root URLs do not trigger checks.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -80,7 +81,21 @@
           <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
           <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
-      </command:syntaxItem>
+              <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>SkipRemoteCheck</maml:name>
+          <maml:description><maml:para>Skips remote checks. Cannot be combined with StrictRemoteCheck.</maml:para></maml:description>
+          <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+          <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>StrictRemoteCheck</maml:name>
+          <maml:description><maml:para>Stops without emitting a URL if the reference cannot be confirmed. Cannot be combined with SkipRemoteCheck.</maml:para></maml:description>
+          <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+          <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+</command:syntaxItem>
     </command:syntax>
     <command:parameters>
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="LiteralPath, FullName">
@@ -104,7 +119,21 @@
         <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
         <dev:defaultValue>False</dev:defaultValue>
       </command:parameter>
-    </command:parameters>
+          <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>SkipRemoteCheck</maml:name>
+        <maml:description><maml:para>Skips remote checks. Cannot be combined with StrictRemoteCheck.</maml:para></maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>StrictRemoteCheck</maml:name>
+        <maml:description><maml:para>Stops without emitting a URL if the reference cannot be confirmed. Cannot be combined with SkipRemoteCheck.</maml:para></maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+</command:parameters>
     <command:examples>
       <command:example>
         <maml:title>-------------------------- EXAMPLE 1 --------------------------</maml:title>
@@ -129,6 +158,7 @@
     </command:details>
     <maml:description>
       <maml:para>Resolves a full or abbreviated hexadecimal commit ID in the repository containing Path and returns a URL containing the full commit ID. Path defaults to the current directory. The default remote is origin. CommitId accepts pipeline input.</maml:para>
+      <maml:para>Branches are checked with Git and commits with the service API. An unconfirmed reference produces a warning and the URL is still returned. Root URLs do not trigger checks.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -154,7 +184,21 @@
           <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
           <dev:defaultValue>origin</dev:defaultValue>
         </command:parameter>
-      </command:syntaxItem>
+              <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>SkipRemoteCheck</maml:name>
+          <maml:description><maml:para>Skips remote checks. Cannot be combined with StrictRemoteCheck.</maml:para></maml:description>
+          <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+          <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>StrictRemoteCheck</maml:name>
+          <maml:description><maml:para>Stops without emitting a URL if the reference cannot be confirmed. Cannot be combined with SkipRemoteCheck.</maml:para></maml:description>
+          <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+          <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+</command:syntaxItem>
     </command:syntax>
     <command:parameters>
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue, ByPropertyName)" position="0" aliases="Hash, SHA, Commit">
@@ -178,7 +222,21 @@
         <dev:type><maml:name>String</maml:name><maml:uri /></dev:type>
         <dev:defaultValue>origin</dev:defaultValue>
       </command:parameter>
-    </command:parameters>
+          <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>SkipRemoteCheck</maml:name>
+        <maml:description><maml:para>Skips remote checks. Cannot be combined with StrictRemoteCheck.</maml:para></maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>StrictRemoteCheck</maml:name>
+        <maml:description><maml:para>Stops without emitting a URL if the reference cannot be confirmed. Cannot be combined with SkipRemoteCheck.</maml:para></maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type><maml:name>SwitchParameter</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+</command:parameters>
     <command:examples>
       <command:example>
         <maml:title>-------------------------- EXAMPLE 1 --------------------------</maml:title>

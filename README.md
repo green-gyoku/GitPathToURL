@@ -52,3 +52,33 @@ git rev-parse HEAD | ConvertTo-GitCommitUrl
 ## Tests
 
 The Pester tests are in `Tests/GitPathToURL.Tests.ps1`.
+
+
+## Remote reference checks
+
+URL generation checks the reference used in the link by default. Branch links
+use `git ls-remote` to look for the branch on the selected remote. Commit
+links use the GitHub or GitLab REST API to look up the full commit ID. A root
+URL has no reference and does not trigger a check.
+
+If a reference is missing or cannot be checked, the command writes a warning
+and still returns the URL. Use `-StrictRemoteCheck` to stop with an error
+when a check fails, or `-SkipRemoteCheck` to avoid network access. The two
+options cannot be combined. Results are reused for the same reference within
+one command invocation.
+
+```powershell
+ConvertTo-GitUrl -Path .\src\Module.ps1 -Branch -StrictRemoteCheck
+ConvertTo-GitCommitUrl -CommitId (git rev-parse HEAD) -SkipRemoteCheck
+```
+
+For branch checks, Git uses the configured remote and Git credentials. For
+private repositories, commit checks can use `GH_TOKEN` (or `GITHUB_TOKEN`)
+for GitHub and `GITLAB_TOKEN` for GitLab. These environment variables are
+used only with the corresponding public service API host. Without a token,
+commit checks use anonymous API access. A 404 may also indicate insufficient
+permissions. Rate limits and connectivity failures can prevent verification.
+
+The checks confirm the branch name or commit ID at the time of the request.
+They do not verify that a particular file exists at that reference or that a
+branch points to the same commit as the local branch.
